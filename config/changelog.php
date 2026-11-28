@@ -1,13 +1,18 @@
 <?php
 
 return [
-    'unreleased' => [
-        [
-            'type' => 'change',
-            'key' => 'database_queue_backlog',
-        ],
-    ],
+    'unreleased' => [],
     'releases' => [
+        'v2.0.14' => [
+            'date' => '2026-11-28',
+            'url' => 'https://github.com/Darkdragon14/VolumeVault/releases/tag/v2.0.14',
+            'items' => [
+                [
+                    'type' => 'change',
+                    'key' => 'database_queue_backlog',
+                ],
+            ],
+        ],
         'v2.0.13' => [
             'date' => '2026-11-28',
             'url' => 'https://github.com/Darkdragon14/VolumeVault/releases/tag/v2.0.13',
