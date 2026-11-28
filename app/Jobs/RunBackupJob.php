@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Actions\Backup\AdvanceBackupGroupRun;
 use App\Actions\Backup\RunBackup;
+use App\Actions\Runs\DispatchQueuedRun;
 use App\Models\BackupJob;
 use App\Models\BackupRun;
 use App\Models\DockerHost;
@@ -172,6 +173,15 @@ class RunBackupJob implements ShouldQueue
      */
     public function failed(Throwable $exception): void
     {
+        if ($this->dispatchToken !== null && RunDatabaseQueue::retryWindowExpired($this->job)) {
+            $run = BackupRun::find($this->backupRunId);
+            if ($run !== null) {
+                app(DispatchQueuedRun::class)->failExpiredRetryWindow($run, $this->dispatchToken);
+            }
+
+            return;
+        }
+
         BackupRun::query()
             ->whereKey($this->backupRunId)
             ->where('status', BackupRun::STATUS_QUEUED)

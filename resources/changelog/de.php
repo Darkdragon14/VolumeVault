@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'database_queue_backlog' => [
+        'title' => 'Keine vorzeitigen Fehler in der Datenbank-Warteschlange',
+        'description' => 'Lokale Sicherungen, Sicherungsgruppen und Wiederherstellungen bleiben in der Warteschlange, solange ihre Aufgabe darin vorhanden ist, auch wenn der Worker beschäftigt ist. Tatsächlich fehlende Aufgaben werden weiterhin erneut eingereiht.',
+    ],
     'symfony_security_november_25_2026' => [
         'title' => 'Symfony-Sicherheitskorrekturen vom 25. November',
         'description' => 'Symfony HttpKernel auf 8.1.13 sowie Mailer und Routing auf 8.1.12 aktualisiert, um fünf Sicherheitslücken bei generierten URLs und SMTP/TLS zu beheben. Composer- und npm-Audits melden keine bekannten Schwachstellen; Container-Images werden nicht geprüft. Anwendungs- und Agent-Container mit korrigierten Images neu erstellen und Daten sowie Konfiguration beibehalten.',

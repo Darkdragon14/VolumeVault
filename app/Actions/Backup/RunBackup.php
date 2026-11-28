@@ -9,6 +9,7 @@ use App\Actions\Docker\RunBackupContainer;
 use App\Actions\Docker\StartDockerContainers;
 use App\Actions\Docker\StopDockerContainers;
 use App\Actions\Runs\CreateRunFinalizations;
+use App\Actions\Runs\DispatchQueuedRun;
 use App\Actions\Runs\ProcessRunFinalization;
 use App\Models\ActivityLog;
 use App\Models\BackupDestination;
@@ -521,11 +522,7 @@ class RunBackup
 
             if ($expectedDispatchToken !== null) {
                 if ($lockedRun->dispatch_token !== $expectedDispatchToken
-                    || $lockedRun->dispatch_attempted_at === null
-                    || $lockedRun->dispatch_published_at === null
-                    || ! $lockedRun->dispatch_attempted_at->isAfter($lockedRun->dispatch_published_at)
-                    || $heartbeatCutoff === null
-                    || ! $lockedRun->dispatch_attempted_at->lessThan($heartbeatCutoff)) {
+                    || ($heartbeatCutoff !== null && ! app(DispatchQueuedRun::class)->publicationExhausted($lockedRun, $heartbeatCutoff))) {
                     return false;
                 }
             } else {

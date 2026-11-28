@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Actions\Restore\RunRestore;
+use App\Actions\Runs\DispatchQueuedRun;
 use App\Models\BackupRun;
 use App\Models\DockerHost;
 use App\Models\RestoreRun;
@@ -162,6 +163,15 @@ class RunRestoreJob implements ShouldQueue
      */
     public function failed(Throwable $exception): void
     {
+        if ($this->dispatchToken !== null && RunDatabaseQueue::retryWindowExpired($this->job)) {
+            $run = RestoreRun::find($this->restoreRunId);
+            if ($run !== null) {
+                app(DispatchQueuedRun::class)->failExpiredRetryWindow($run, $this->dispatchToken);
+            }
+
+            return;
+        }
+
         RestoreRun::query()
             ->whereKey($this->restoreRunId)
             ->where('status', RestoreRun::STATUS_QUEUED)

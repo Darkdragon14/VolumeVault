@@ -15,8 +15,13 @@ use App\Models\BackupJobGroup;
 use App\Models\BackupRun;
 use App\Models\RestoreRun;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -29,6 +34,364 @@ class QueuedRunDispatchLifecycleTest extends TestCase
         parent::setUp();
 
         config(['queue.default' => 'database']);
+    }
+
+    public function test_a_database_queue_backlog_does_not_republish_or_fail_a_waiting_backup(): void
+    {
+        $busy = $this->backupRun([
+            'source_type_snapshot' => BackupJob::SOURCE_TYPE_DOCKER_VOLUME,
+            'source_volume_name' => 'app_data',
+        ]);
+        $waiting = $this->backupRun([
+            'source_type_snapshot' => BackupJob::SOURCE_TYPE_DOCKER_VOLUME,
+            'source_volume_name' => 'other_volume',
+        ]);
+        app(DispatchQueuedRun::class)->handle($busy);
+        app(DispatchQueuedRun::class)->handle($waiting);
+        $attemptedAt = $waiting->dispatch_attempted_at;
+
+        $queue = Queue::connection('database');
+        $reserved = $queue->pop();
+        $this->assertNotNull($reserved);
+        $this->assertSame(RunBackupJob::class, $reserved->resolveName());
+        $busy->update(['status' => BackupRun::STATUS_RUNNING, 'started_at' => now()]);
+
+        $this->travel(6)->minutes();
+        $this->artisan('volumevault:dispatch-queued-runs')->assertSuccessful();
+        $this->travel(16)->minutes();
+        $busy->update(['last_heartbeat_at' => now()]);
+        $this->artisan('volumevault:reconcile-stale-runs')->assertSuccessful();
+
+        $this->assertSame(BackupRun::STATUS_QUEUED, $waiting->refresh()->status);
+        $this->assertTrue($attemptedAt->equalTo($waiting->dispatch_attempted_at));
+        $this->assertDatabaseCount('jobs', 2);
+
+        $this->travel(25)->hours();
+        $reserved->delete();
+        $busy->update(['status' => BackupRun::STATUS_SUCCESS]);
+        $this->mock(RunBackup::class)->shouldReceive('handle')->once()
+            ->withArgs(fn (BackupRun $run): bool => $run->is($waiting))
+            ->andReturnUsing(fn (BackupRun $run) => $run->update(['status' => BackupRun::STATUS_SUCCESS]));
+
+        $this->artisan('queue:work', ['--once' => true, '--sleep' => 0])->assertSuccessful();
+        $this->assertSame(BackupRun::STATUS_SUCCESS, $waiting->refresh()->status);
+        $this->assertDatabaseCount('jobs', 0);
+    }
+
+    public function test_dispatch_sweep_reads_all_intact_backlog_payloads_in_one_query(): void
+    {
+        $dispatch = app(DispatchQueuedRun::class);
+        foreach (range(1, 12) as $index) {
+            $this->assertTrue($dispatch->handle($this->backupRun(['source_volume_name' => 'volume_'.$index])));
+        }
+
+        $transactionLevel = DB::transactionLevel();
+        $payloadReadLevels = [];
+        DB::listen(function ($event) use (&$payloadReadLevels): void {
+            $sql = str_replace(['`', '"'], '', $event->sql);
+            if (str_starts_with($sql, 'select payload from jobs ')) {
+                $payloadReadLevels[] = $event->connection->transactionLevel();
+            }
+        });
+
+        $this->travel(6)->minutes();
+        $this->artisan('volumevault:dispatch-queued-runs')->assertSuccessful();
+        $this->assertSame([$transactionLevel], $payloadReadLevels);
+        $this->assertDatabaseCount('jobs', 12);
+    }
+
+    public function test_legacy_database_payload_gets_its_retry_window_on_first_reservation(): void
+    {
+        $run = $this->backupRun();
+        $token = (string) Str::uuid();
+        $run->forceFill([
+            'dispatch_token' => $token,
+            'dispatch_attempted_at' => now(),
+            'dispatch_published_at' => now(),
+        ])->save();
+        Queue::connection('database')->push(new RunBackupJob($run->id, $token));
+        $this->travel(25)->hours();
+        $this->mock(RunBackup::class)->shouldReceive('handle')->once()
+            ->withArgs(fn (BackupRun $candidate): bool => $candidate->is($run))
+            ->andReturnUsing(fn (BackupRun $candidate) => $candidate->update(['status' => BackupRun::STATUS_SUCCESS]));
+
+        $this->artisan('queue:work', ['--once' => true, '--sleep' => 0])->assertSuccessful();
+
+        $this->assertSame(BackupRun::STATUS_SUCCESS, $run->refresh()->status);
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertDatabaseCount('failed_jobs', 0);
+    }
+
+    public function test_legacy_released_payload_adopts_its_last_progress_as_the_retry_window_start(): void
+    {
+        $run = $this->backupRun();
+        $queue = Queue::connection('database');
+        $queue->push(new RunBackupJob($run->id, (string) Str::uuid()));
+        $this->travel(23)->hours();
+        $lastProgress = now()->timestamp;
+        DB::table('jobs')->update(['attempts' => 1, 'created_at' => $lastProgress]);
+
+        $this->travel(2)->hours();
+        $job = $queue->pop();
+
+        $this->assertNotNull($job);
+        $this->assertSame(2, $job->attempts());
+        $this->assertSame($lastProgress + 86400, $job->retryUntil());
+    }
+
+    public function test_expired_database_queue_jobs_fail_the_run_instead_of_restarting_the_retry_window(): void
+    {
+        $runs = [$this->backupRun(), $this->restoreRun(), $this->groupRun()];
+        $queue = Queue::connection('database');
+
+        foreach ($runs as $run) {
+            $this->assertTrue(app(DispatchQueuedRun::class)->handle($run));
+        }
+
+        foreach ($runs as $run) {
+            $job = $queue->pop();
+            $this->assertNotNull($job);
+            $job->release(60);
+        }
+
+        $this->travel(25)->hours();
+        foreach ($runs as $run) {
+            $this->artisan('queue:work', ['--once' => true, '--sleep' => 0])->assertSuccessful();
+            $this->assertSame(BackupRun::STATUS_FAILED, $run->refresh()->status);
+            $this->assertStringContainsString('Queue retry window expired', $run->error_message);
+        }
+
+        $this->artisan('volumevault:dispatch-queued-runs')->assertSuccessful();
+        $this->assertSame(0, $queue->size());
+        $this->assertDatabaseCount('failed_jobs', 3);
+    }
+
+    public function test_expiration_marks_the_run_terminal_before_the_database_job_is_deleted(): void
+    {
+        $run = $this->backupRun();
+        app(DispatchQueuedRun::class)->handle($run);
+        $queue = Queue::connection('database');
+        $job = $queue->pop();
+        $this->assertNotNull($job);
+        $deadline = $job->retryUntil();
+        $job->release(60);
+
+        $statusAtDeletion = null;
+        DB::listen(function ($event) use ($run, &$statusAtDeletion): void {
+            if ($statusAtDeletion === null && str_starts_with($event->sql, 'delete from ') && str_contains($event->sql, 'jobs')) {
+                $statusAtDeletion = $run->fresh()->status;
+            }
+        });
+
+        $this->travelTo(now()->setTimestamp($deadline));
+        $this->artisan('queue:work', ['--once' => true, '--sleep' => 0])->assertSuccessful();
+        $this->assertSame(BackupRun::STATUS_FAILED, $statusAtDeletion);
+    }
+
+    public function test_database_queue_alias_to_the_same_sqlite_file_shares_the_run_transaction(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'vv-queue-');
+        $this->assertIsString($file);
+        $original = DB::getDefaultConnection();
+        config([
+            'database.connections.runs_file' => ['driver' => 'sqlite', 'database' => $file, 'foreign_key_constraints' => true],
+            'database.connections.queue_alias' => ['driver' => 'sqlite', 'database' => $file, 'busy_timeout' => 1],
+            'queue.connections.database.connection' => 'queue_alias',
+        ]);
+        DB::setDefaultConnection('runs_file');
+
+        try {
+            $this->artisan('migrate', ['--force' => true])->assertSuccessful();
+            $run = $this->backupRun();
+            $this->assertTrue(app(DispatchQueuedRun::class)->handle($run));
+            $this->assertNotNull($run->refresh()->dispatch_published_at);
+            $this->assertSame(1, DB::connection('queue_alias')->table('jobs')->count());
+
+            config(['database.connections.queue_alias.prefix' => 'queue_']);
+            DB::purge('queue_alias');
+            config([
+                'queue.connections.prefixed_alias' => config('queue.connections.database'),
+                'queue.default' => 'prefixed_alias',
+            ]);
+            $this->expectException(InvalidArgumentException::class);
+            $this->expectExceptionMessage('must use the same table prefix');
+            app(DispatchQueuedRun::class)->handle($this->backupRun());
+        } finally {
+            DB::setDefaultConnection($original);
+            DB::purge('queue_alias');
+            DB::purge('runs_file');
+            unlink($file);
+        }
+    }
+
+    public function test_slow_database_publication_keeps_the_enqueue_and_lease_in_one_transaction(): void
+    {
+        $run = $this->backupRun();
+        $transactionLevel = DB::transactionLevel();
+        $queue = Queue::connection('database');
+        $this->mock(Dispatcher::class)->shouldReceive('dispatch')->once()
+            ->andReturnUsing(function (RunBackupJob $job) use ($queue, $transactionLevel): int {
+                $this->assertGreaterThan($transactionLevel, DB::transactionLevel());
+                $this->travel(21)->minutes();
+                $queue->push($job);
+
+                return 1;
+            });
+
+        $this->assertTrue(app(DispatchQueuedRun::class)->handle($run));
+        $this->artisan('volumevault:dispatch-queued-runs')->assertSuccessful();
+        $this->artisan('volumevault:reconcile-stale-runs')->assertSuccessful();
+
+        $this->assertSame(BackupRun::STATUS_QUEUED, $run->refresh()->status);
+        $this->assertTrue($run->dispatch_published_at->greaterThan($run->dispatch_attempted_at));
+        $this->assertDatabaseCount('jobs', 1);
+    }
+
+    public function test_database_queue_keeps_the_first_reservation_deadline_after_release(): void
+    {
+        $run = $this->backupRun();
+        app(DispatchQueuedRun::class)->handle($run);
+        $this->travel(25)->hours();
+        $queue = Queue::connection('database');
+        $first = $queue->pop();
+        $this->assertNotNull($first);
+        $this->assertSame(now()->addDay()->timestamp, $first->retryUntil());
+        $first->release(60);
+
+        DB::table('jobs')->update(['attempts' => 255]);
+        $this->travel(2)->minutes();
+        $second = $queue->pop();
+        $this->assertNotNull($second);
+        $this->assertSame(256, $second->attempts());
+        $this->assertSame($first->retryUntil(), $second->retryUntil());
+    }
+
+    public function test_database_queue_on_a_separate_connection_recovers_an_insert_after_publication_rolls_back(): void
+    {
+        config([
+            'database.connections.separate_queue' => ['driver' => 'sqlite', 'database' => ':memory:'],
+            'queue.connections.database.connection' => 'separate_queue',
+        ]);
+        $queueDatabase = DB::connection('separate_queue');
+        $queueDatabase->getSchemaBuilder()->create('jobs', function (Blueprint $table): void {
+            $table->id();
+            $table->string('queue')->index();
+            $table->longText('payload');
+            $table->unsignedInteger('attempts');
+            $table->unsignedInteger('reserved_at')->nullable();
+            $table->unsignedInteger('available_at');
+            $table->unsignedInteger('created_at');
+        });
+
+        $run = $this->backupRun();
+        $this->mock(Dispatcher::class)->shouldReceive('dispatch')->once()
+            ->andReturnUsing(function (RunBackupJob $job): never {
+                Queue::connection('database')->push($job);
+
+                throw new RuntimeException('Interrupted after enqueue.');
+            });
+
+        try {
+            app(DispatchQueuedRun::class)->handle($run);
+            $this->fail('The simulated publication interruption should propagate.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Interrupted after enqueue.', $exception->getMessage());
+        }
+
+        $token = $run->refresh()->dispatch_token;
+        $this->assertNotNull($token);
+        $this->assertNull($run->dispatch_published_at);
+        $this->assertSame(1, $queueDatabase->table('jobs')->count());
+
+        $this->travel(6)->minutes();
+        $this->artisan('volumevault:dispatch-queued-runs')->assertSuccessful();
+
+        $this->assertSame(1, $queueDatabase->table('jobs')->count());
+        $this->assertSame($token, $run->refresh()->dispatch_token);
+        $this->assertNotNull($run->dispatch_published_at);
+    }
+
+    public function test_database_queue_recovers_a_missing_publication_then_fails_when_both_payloads_are_lost(): void
+    {
+        $runs = [$this->backupRun(), $this->restoreRun(), $this->groupRun()];
+
+        foreach ($runs as $run) {
+            $this->assertTrue(app(DispatchQueuedRun::class)->handle($run));
+        }
+        $this->assertDatabaseCount('jobs', 3);
+        DB::table('jobs')->delete();
+
+        $this->travel(6)->minutes();
+        $this->artisan('volumevault:dispatch-queued-runs')->assertSuccessful();
+        $this->assertDatabaseCount('jobs', 3);
+
+        $this->travel(16)->minutes();
+        $this->artisan('volumevault:reconcile-stale-runs')->assertSuccessful();
+        foreach ($runs as $run) {
+            $this->assertSame(BackupRun::STATUS_QUEUED, $run->refresh()->status);
+        }
+
+        DB::table('jobs')->delete();
+        $this->artisan('volumevault:reconcile-stale-runs')->assertSuccessful();
+        foreach ($runs as $run) {
+            $this->assertSame(BackupRun::STATUS_FAILED, $run->refresh()->status);
+        }
+    }
+
+    public function test_database_queue_confirms_an_inserted_but_unconfirmed_payload_without_republishing(): void
+    {
+        config(['queue.connections.database.queue' => 'custom-backups']);
+        $run = $this->backupRun();
+        $this->assertTrue(app(DispatchQueuedRun::class)->handle($run));
+        $token = $run->dispatch_token;
+        $this->assertDatabaseHas('jobs', ['queue' => 'custom-backups']);
+        $run->refresh()->forceFill(['dispatch_published_at' => null])->save();
+        $this->assertNull($run->fresh()->dispatch_published_at);
+
+        $this->travel(6)->minutes();
+        $this->artisan('volumevault:dispatch-queued-runs')->assertSuccessful();
+
+        $this->assertSame($token, $run->refresh()->dispatch_token);
+        $this->assertTrue($run->dispatch_attempted_at->equalTo($run->dispatch_published_at));
+        $this->assertDatabaseCount('jobs', 1);
+    }
+
+    public function test_database_queue_recognizes_reserved_and_delayed_payloads_but_not_other_generations(): void
+    {
+        $run = $this->backupRun();
+        $dispatch = app(DispatchQueuedRun::class);
+        $this->assertTrue($dispatch->handle($run));
+        $queue = Queue::connection('database');
+        $job = $queue->pop();
+        $this->assertNotNull($job);
+        $this->assertTrue($dispatch->hasDatabasePayload($run));
+
+        $job->release(3600);
+        $this->assertNull($queue->pop());
+        $this->assertTrue($dispatch->hasDatabasePayload($run));
+
+        $queue->clear();
+        $queue->push(new RunBackupJob($run->id, 'different-generation'));
+        $queue->push(new RunBackupJob($run->id + 1, $run->dispatch_token));
+        $queue->push(new RunBackupJob($run->id, $run->dispatch_token), queue: 'metadata');
+        $this->assertFalse($dispatch->hasDatabasePayload($run));
+    }
+
+    public function test_queue_lookup_failure_does_not_prove_a_publication_was_lost(): void
+    {
+        Exceptions::fake();
+        $run = $this->backupRun();
+        $run->forceFill([
+            'dispatch_token' => (string) Str::uuid(),
+            'dispatch_published_at' => now()->subMinutes(30),
+            'dispatch_attempted_at' => now()->subMinutes(20),
+        ])->save();
+        config(['queue.connections.database.connection' => 'unavailable_queue_connection']);
+
+        $this->artisan('volumevault:reconcile-stale-runs')->assertSuccessful();
+
+        $this->assertSame(BackupRun::STATUS_QUEUED, $run->refresh()->status);
+        Exceptions::assertReported(InvalidArgumentException::class);
     }
 
     public function test_dispatch_exceptions_clear_each_run_type_lease_and_leave_the_runs_recoverable(): void

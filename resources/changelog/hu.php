@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'database_queue_backlog' => [
+        'title' => 'Nem hiúsulnak meg idő előtt az adatbázisban sorban álló futások',
+        'description' => 'A helyi mentések, mentési csoportok és visszaállítások várakoznak, amíg a feladatuk a sorban van, akkor is, ha a feldolgozó foglalt. A ténylegesen elveszett feladatok továbbra is újra sorba kerülnek.',
+    ],
     'symfony_security_november_25_2026' => [
         'title' => 'November 25-i Symfony biztonsági javítások',
         'description' => 'A Symfony HttpKernel 8.1.13-ra, a Mailer és a Routing 8.1.12-re frissült a generált URL-eket és az SMTP/TLS biztonságát érintő öt biztonsági figyelmeztetés javításához. A Composer és npm auditok nem jeleznek ismert sérülékenységet; a konténerképeket nem vizsgálják. Hozza létre újra az alkalmazás és az ügynökök konténereit javított képekkel, az adatok és a konfiguráció megőrzésével.',

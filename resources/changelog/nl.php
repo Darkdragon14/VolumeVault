@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'database_queue_backlog' => [
+        'title' => 'Taken in de databasewachtrij mislukken niet meer voortijdig',
+        'description' => 'Lokale back-ups, back-upgroepen en herstelacties blijven wachten zolang hun taak in de wachtrij staat, ook als de worker bezet is. Daadwerkelijk ontbrekende taken worden nog steeds opnieuw ingepland.',
+    ],
     'symfony_security_november_25_2026' => [
         'title' => 'Symfony-beveiligingsupdates van 25 november',
         'description' => 'Symfony HttpKernel bijgewerkt naar 8.1.13 en Mailer en Routing naar 8.1.12 om vijf meldingen over gegenereerde URL’s en SMTP/TLS-beveiliging op te lossen. Composer- en npm-audits melden geen bekende kwetsbaarheden; containerimages vallen hier niet onder. Maak applicatie- en agentcontainers opnieuw aan met gecorrigeerde images en behoud gegevens en configuratie.',

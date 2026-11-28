@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Jobs\RunDatabaseQueueConnector;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Queue::extend('database', fn () => new RunDatabaseQueueConnector($this->app['db']));
+
         RateLimiter::for('agent-enrollment', function (Request $request): Limit {
             return Limit::perMinute(10)->by('agent-enrollment:'.$request->ip());
         });

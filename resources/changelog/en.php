@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'database_queue_backlog' => [
+        'title' => 'Runs waiting in the database queue no longer fail prematurely',
+        'description' => 'Local backups, backup groups, and restores stay queued while their job is still in the database queue, even if the worker is busy. Recovery still retries jobs that are actually missing.',
+    ],
     'symfony_security_november_25_2026' => [
         'title' => 'November 25 Symfony security fixes',
         'description' => 'Updated Symfony HttpKernel to 8.1.13 and Mailer and Routing to 8.1.12 to fix five advisories affecting generated URLs and SMTP/TLS security. Composer and npm audits report no known vulnerabilities; they do not cover container images. Recreate application and agent containers using patched images while preserving data and configuration.',

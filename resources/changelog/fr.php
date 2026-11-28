@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'database_queue_backlog' => [
+        'title' => 'Fin des échecs prématurés dans la file de la base de données',
+        'description' => 'Les sauvegardes locales, leurs groupes et les restaurations restent en attente tant que leur tâche est présente dans la file, même si le worker est occupé. Les tâches réellement perdues sont toujours relancées.',
+    ],
     'symfony_security_november_25_2026' => [
         'title' => 'Correctifs de sécurité Symfony du 25 novembre',
         'description' => 'Mise à jour de Symfony HttpKernel vers 8.1.13 et de Mailer et Routing vers 8.1.12 pour corriger cinq alertes concernant les URL générées et la sécurité SMTP/TLS. Les audits Composer et npm ne signalent aucune vulnérabilité connue ; ils ne couvrent pas les images de conteneurs. Recréez les conteneurs de l’application et des agents avec les images corrigées en conservant les données et la configuration.',
