@@ -1,17 +1,22 @@
 <?php
 
 return [
-    'unreleased' => [
-        [
-            'type' => 'change',
-            'key' => 'symfony_security_november_25_2026',
-        ],
-        [
-            'type' => 'change',
-            'key' => 'dependency_refresh_november_2026',
-        ],
-    ],
+    'unreleased' => [],
     'releases' => [
+        'v2.0.13' => [
+            'date' => '2026-11-28',
+            'url' => 'https://github.com/Darkdragon14/VolumeVault/releases/tag/v2.0.13',
+            'items' => [
+                [
+                    'type' => 'change',
+                    'key' => 'symfony_security_november_25_2026',
+                ],
+                [
+                    'type' => 'change',
+                    'key' => 'dependency_refresh_november_2026',
+                ],
+            ],
+        ],
         'v2.0.12' => [
             'date' => '2026-11-20',
             'url' => 'https://github.com/Darkdragon14/VolumeVault/releases/tag/v2.0.12',
