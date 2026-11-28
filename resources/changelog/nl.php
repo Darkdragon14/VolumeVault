@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'symfony_security_november_25_2026' => [
+        'title' => 'Symfony-beveiligingsupdates van 25 november',
+        'description' => 'Symfony HttpKernel bijgewerkt naar 8.1.13 en Mailer en Routing naar 8.1.12 om vijf meldingen over gegenereerde URL’s en SMTP/TLS-beveiliging op te lossen. Composer- en npm-audits melden geen bekende kwetsbaarheden; containerimages vallen hier niet onder. Maak applicatie- en agentcontainers opnieuw aan met gecorrigeerde images en behoud gegevens en configuratie.',
+    ],
     'dependency_refresh_november_2026' => [
         'title' => 'PHP- en JavaScript-afhankelijkheden bijgewerkt',
         'description' => 'Compatibele PHP- en JavaScript-afhankelijkheden bijgewerkt, waaronder Laravel 13.43.0 en Axios 1.21.1. Volledige Composer- en npm-audits melden op het moment van deze update geen bekende kwetsbaarheden; ze controleren geen containerimages en garanderen geen toekomstige veiligheid. Maak applicatie- en agentcontainers opnieuw aan met bijgewerkte images en behoud gegevens en configuratie. Actieve installaties worden niet automatisch bijgewerkt.',

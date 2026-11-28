@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'symfony_security_november_25_2026' => [
+        'title' => 'November 25-i Symfony biztonsági javítások',
+        'description' => 'A Symfony HttpKernel 8.1.13-ra, a Mailer és a Routing 8.1.12-re frissült a generált URL-eket és az SMTP/TLS biztonságát érintő öt biztonsági figyelmeztetés javításához. A Composer és npm auditok nem jeleznek ismert sérülékenységet; a konténerképeket nem vizsgálják. Hozza létre újra az alkalmazás és az ügynökök konténereit javított képekkel, az adatok és a konfiguráció megőrzésével.',
+    ],
     'dependency_refresh_november_2026' => [
         'title' => 'PHP- és JavaScript-függőségek frissítése',
         'description' => 'Frissültek a kompatibilis PHP- és JavaScript-függőségek, köztük a Laravel 13.43.0 és az Axios 1.21.1. A teljes Composer- és npm-ellenőrzések a frissítés időpontjában nem jeleznek ismert sérülékenységet; nem terjednek ki a konténerképekre és nem garantálják a jövőbeli biztonságot. Hozza létre újra az alkalmazás és az ügynökök konténereit frissített képekkel, az adatok és a konfiguráció megőrzésével. A futó telepítések nem frissülnek automatikusan.',

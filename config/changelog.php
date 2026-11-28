@@ -4,6 +4,10 @@ return [
     'unreleased' => [
         [
             'type' => 'change',
+            'key' => 'symfony_security_november_25_2026',
+        ],
+        [
+            'type' => 'change',
             'key' => 'dependency_refresh_november_2026',
         ],
     ],

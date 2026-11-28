@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'symfony_security_november_25_2026' => [
+        'title' => 'November 25 Symfony security fixes',
+        'description' => 'Updated Symfony HttpKernel to 8.1.13 and Mailer and Routing to 8.1.12 to fix five advisories affecting generated URLs and SMTP/TLS security. Composer and npm audits report no known vulnerabilities; they do not cover container images. Recreate application and agent containers using patched images while preserving data and configuration.',
+    ],
     'dependency_refresh_november_2026' => [
         'title' => 'PHP and JavaScript dependency refresh',
         'description' => 'Updated compatible PHP and JavaScript dependencies, including Laravel 13.43.0 and Axios 1.21.1. Full Composer and npm audits report no known vulnerabilities at the time of this update; they do not cover container images or guarantee future security. Recreate application and agent containers with updated images, preserving storage and configuration. Running installations are not updated automatically.',

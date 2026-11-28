@@ -17,6 +17,26 @@ class ChangelogTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_november_25_security_fixes_have_a_release_note_in_every_locale(): void
+    {
+        $key = 'symfony_security_november_25_2026';
+        $items = config('changelog.unreleased');
+
+        foreach (config('changelog.releases') as $release) {
+            $items = array_merge($items, $release['items']);
+        }
+
+        $this->assertSame(1, count(array_filter($items, fn (array $item): bool => $item['key'] === $key)));
+
+        foreach (User::SUPPORTED_LOCALES as $locale) {
+            $translations = require resource_path('changelog/'.$locale.'.php');
+
+            $this->assertNotEmpty($translations[$key]['title'], $locale);
+            $this->assertStringContainsString('8.1.13', $translations[$key]['description'], $locale);
+            $this->assertStringContainsString('8.1.12', $translations[$key]['description'], $locale);
+        }
+    }
+
     public function test_dependency_refresh_has_a_release_note_in_every_locale(): void
     {
         $key = 'dependency_refresh_november_2026';
