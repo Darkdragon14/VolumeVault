@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'database_queue_backlog' => [
+        'title' => 'Úlohy v databázové frontě už neselhávají předčasně',
+        'description' => 'Místní zálohy, skupiny záloh a obnovy zůstávají ve frontě, dokud je v ní jejich úloha, i když je pracovní proces vytížený. Skutečně chybějící úlohy se nadále zařazují znovu.',
+    ],
     'symfony_security_november_25_2026' => [
         'title' => 'Bezpečnostní opravy Symfony z 25. listopadu',
         'description' => 'Symfony HttpKernel byl aktualizován na 8.1.13 a Mailer a Routing na 8.1.12 kvůli pěti bezpečnostním upozorněním týkajícím se generovaných URL a SMTP/TLS. Audity Composer a npm nehlásí žádné známé zranitelnosti; nepokrývají obrazy kontejnerů. Znovu vytvořte kontejnery aplikace a agentů s opravenými obrazy a zachovejte data i konfiguraci.',

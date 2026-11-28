@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'database_queue_backlog' => [
+        'title' => 'Las ejecuciones en la cola de la base de datos ya no fallan antes de tiempo',
+        'description' => 'Las copias de seguridad locales, los grupos y las restauraciones siguen en espera mientras su tarea permanezca en la cola, incluso si el proceso está ocupado. Las tareas que realmente se pierden siguen volviendo a ponerse en cola.',
+    ],
     'symfony_security_november_25_2026' => [
         'title' => 'Correcciones de seguridad de Symfony del 25 de noviembre',
         'description' => 'Symfony HttpKernel actualizado a 8.1.13 y Mailer y Routing a 8.1.12 para corregir cinco avisos sobre las URL generadas y la seguridad SMTP/TLS. Las auditorías de Composer y npm no detectan vulnerabilidades conocidas; no cubren las imágenes de contenedores. Recrea los contenedores de la aplicación y los agentes con imágenes corregidas conservando los datos y la configuración.',

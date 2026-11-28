@@ -1,7 +1,12 @@
 <?php
 
 return [
-    'unreleased' => [],
+    'unreleased' => [
+        [
+            'type' => 'change',
+            'key' => 'database_queue_backlog',
+        ],
+    ],
     'releases' => [
         'v2.0.13' => [
             'date' => '2026-11-28',

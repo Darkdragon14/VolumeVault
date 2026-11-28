@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Actions\Backup\RunBackupGroup;
+use App\Actions\Runs\DispatchQueuedRun;
 use App\Models\BackupGroupRun;
 use App\Services\Agents\HostWorkAdmission;
 use App\Support\DeploymentMode;
@@ -88,6 +89,15 @@ class RunBackupGroupJob implements ShouldQueue
      */
     public function failed(Throwable $exception): void
     {
+        if ($this->dispatchToken !== null && RunDatabaseQueue::retryWindowExpired($this->job)) {
+            $run = BackupGroupRun::find($this->backupGroupRunId);
+            if ($run !== null) {
+                app(DispatchQueuedRun::class)->failExpiredRetryWindow($run, $this->dispatchToken);
+            }
+
+            return;
+        }
+
         BackupGroupRun::query()
             ->whereKey($this->backupGroupRunId)
             ->where('status', BackupGroupRun::STATUS_QUEUED)

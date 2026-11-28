@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\DockerHost;
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
@@ -22,6 +25,91 @@ class DatabaseMigrationRecoveryTest extends TestCase
             $this->artisan('db:wipe', ['--force' => true])->assertSuccessful();
             RefreshDatabaseState::$migrated = false;
         });
+    }
+
+    public function test_mysql_queue_attempt_migration_preserves_jobs_in_the_configured_table(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Requires the MySQL unsigned tiny integer limit.');
+        }
+
+        config([
+            'queue.default' => 'database',
+            'queue.connections.database.connection' => 'legacy_queue',
+            'queue.connections.database.table' => 'legacy_jobs',
+            'database.connections.legacy_queue' => DB::connection()->getConfig(),
+        ]);
+
+        $queue = DB::connection('legacy_queue');
+        $queue->getSchemaBuilder()->create('legacy_jobs', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedTinyInteger('attempts')->default(0)->comment('queue attempts');
+            $table->text('payload');
+        });
+        $queue->table('legacy_jobs')->insert(['id' => 1, 'attempts' => 255, 'payload' => 'existing queued job']);
+
+        $migration = require database_path('migrations/2026_11_28_092023_widen_database_queue_attempts.php');
+        $migration->up();
+        $queue->table('legacy_jobs')->where('id', 1)->increment('attempts');
+        $this->assertDatabaseHas('legacy_jobs', ['id' => 1, 'attempts' => 256, 'payload' => 'existing queued job'], 'legacy_queue');
+        $column = collect($queue->getSchemaBuilder()->getColumns('legacy_jobs'))->firstWhere('name', 'attempts');
+        $this->assertSame('0', (string) $column['default']);
+        $this->assertSame('queue attempts', $column['comment']);
+
+        $queue->getSchemaBuilder()->table('legacy_jobs', function (Blueprint $table): void {
+            $table->unsignedBigInteger('attempts')->default(7)->change();
+        });
+        $migration->up();
+        $column = collect($queue->getSchemaBuilder()->getColumns('legacy_jobs'))->firstWhere('name', 'attempts');
+        $this->assertSame('bigint', $column['type_name']);
+        $this->assertSame('7', (string) $column['default']);
+    }
+
+    public function test_sqlite_queue_attempt_migration_does_not_rebuild_the_jobs_table(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('Requires SQLite triggers.');
+        }
+
+        DB::statement('CREATE TRIGGER keep_queue_trigger AFTER INSERT ON jobs BEGIN SELECT 1; END');
+
+        $migration = require database_path('migrations/2026_11_28_092023_widen_database_queue_attempts.php');
+        $migration->up();
+
+        $this->assertTrue(DB::table('sqlite_master')->where('type', 'trigger')->where('name', 'keep_queue_trigger')->exists());
+    }
+
+    public function test_postgresql_queue_attempt_migration_does_not_narrow_a_wider_column(): void
+    {
+        if (DB::getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('Requires PostgreSQL column types.');
+        }
+
+        Schema::table('jobs', function (Blueprint $table): void {
+            $table->bigInteger('attempts')->nullable()->default(7)->change();
+        });
+        DB::table('jobs')->insert([
+            'queue' => 'default',
+            'payload' => '{}',
+            'attempts' => 3000000000,
+            'available_at' => 0,
+            'created_at' => 0,
+        ]);
+
+        $migration = require database_path('migrations/2026_11_28_092023_widen_database_queue_attempts.php');
+        $migration->up();
+
+        $column = collect(Schema::getColumns('jobs'))->firstWhere('name', 'attempts');
+        $this->assertSame('int8', $column['type_name']);
+        $this->assertTrue($column['nullable']);
+        $this->assertDatabaseHas('jobs', ['attempts' => 3000000000]);
+        $id = DB::table('jobs')->insertGetId([
+            'queue' => 'default',
+            'payload' => '{}',
+            'available_at' => 0,
+            'created_at' => 0,
+        ]);
+        $this->assertDatabaseHas('jobs', ['id' => $id, 'attempts' => 7]);
     }
 
     #[DataProvider('destinationMigrationStates')]
@@ -49,10 +137,10 @@ class DatabaseMigrationRecoveryTest extends TestCase
             }
         }
 
-        $id = (string) \Illuminate\Support\Str::uuid();
+        $id = (string) Str::uuid();
         DB::table('agent_operations')->insert([
             'id' => $id,
-            'docker_host_id' => \App\Models\DockerHost::factory()->create()->id,
+            'docker_host_id' => DockerHost::factory()->create()->id,
             'kind' => 'destination',
             'payload' => 'preserved payload',
         ]);
@@ -115,10 +203,10 @@ class DatabaseMigrationRecoveryTest extends TestCase
         $this->assertTrue($this->foreignKeyExists('agent_operations', 'backup_destination_id', 'backup_destinations', 'set null'));
         $this->assertFalse(Schema::hasIndex('agent_operations', ['backup_destination_id', 'destination_action', 'status']));
 
-        $id = (string) \Illuminate\Support\Str::uuid();
+        $id = (string) Str::uuid();
         DB::table('agent_operations')->insert([
             'id' => $id,
-            'docker_host_id' => \App\Models\DockerHost::factory()->create()->id,
+            'docker_host_id' => DockerHost::factory()->create()->id,
             'kind' => 'destination',
             'result' => 'preserve across retry',
         ]);
@@ -431,7 +519,7 @@ class DatabaseMigrationRecoveryTest extends TestCase
         $this->finalizationsMigration()->up();
     }
 
-    private function finalizationsMigration(): \Illuminate\Database\Migrations\Migration
+    private function finalizationsMigration(): Migration
     {
         return require database_path('migrations/2026_08_28_010000_create_run_finalizations_table.php');
     }

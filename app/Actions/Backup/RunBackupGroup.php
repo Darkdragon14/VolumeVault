@@ -334,11 +334,7 @@ class RunBackupGroup
 
             if ($expectedDispatchToken !== null) {
                 if ($lockedRun->dispatch_token !== $expectedDispatchToken
-                    || $lockedRun->dispatch_attempted_at === null
-                    || $lockedRun->dispatch_published_at === null
-                    || ! $lockedRun->dispatch_attempted_at->isAfter($lockedRun->dispatch_published_at)
-                    || $heartbeatCutoff === null
-                    || ! $lockedRun->dispatch_attempted_at->lessThan($heartbeatCutoff)) {
+                    || ($heartbeatCutoff !== null && ! app(DispatchQueuedRun::class)->publicationExhausted($lockedRun, $heartbeatCutoff))) {
                     return false;
                 }
             } else {

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'database_queue_backlog' => [
+        'title' => 'Le esecuzioni nella coda del database non falliscono più prematuramente',
+        'description' => 'I backup locali, i gruppi di backup e i ripristini restano in attesa finché la loro attività è presente nella coda, anche se il worker è occupato. Le attività effettivamente mancanti vengono ancora rimesse in coda.',
+    ],
     'symfony_security_november_25_2026' => [
         'title' => 'Correzioni di sicurezza Symfony del 25 novembre',
         'description' => 'Aggiornati Symfony HttpKernel a 8.1.13 e Mailer e Routing a 8.1.12 per correggere cinque avvisi sugli URL generati e sulla sicurezza SMTP/TLS. Gli audit Composer e npm non rilevano vulnerabilità note; non coprono le immagini dei container. Ricrea i container di applicazione e agenti con immagini corrette preservando dati e configurazione.',

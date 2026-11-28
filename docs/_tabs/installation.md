@@ -365,6 +365,10 @@ volumes:
 
 This layout is useful when you want separate container lifecycle, logs, and resource limits for runtime concerns. The `app` service keeps the image entrypoint so nginx and PHP-FPM are prepared correctly, but disables migrations because the separate `migrate` service already handles them. The runner services disable the image's HTTP healthcheck because they do not run nginx.
 
+The standard all-in-one setup has one main worker. A long operation can leave other runs queued until that worker is free. With the default `database` queue driver, VolumeVault leaves local runs queued while their jobs are still present in the queue and only applies lost-job recovery to missing jobs.
+
+The application migration widens the attempt counter in the standard `jobs` table and in the configured MySQL or MariaDB queue table if it already exists. When provisioning a new custom MySQL or MariaDB queue table later, use `INT UNSIGNED` for `attempts`. If the application and queue share a SQLite file through different connection names, both connections must use the same table prefix.
+
 The container listens on port `8080`. You can expose any host port by changing the value on the left, for example `9090:8080`, and should set `APP_URL` to the public URL you use.
 
 ## Update Summaries
