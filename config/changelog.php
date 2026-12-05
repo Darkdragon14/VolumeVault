@@ -1,17 +1,22 @@
 <?php
 
 return [
-    'unreleased' => [
-        [
-            'type' => 'change',
-            'key' => 'container_security_december_2026',
-        ],
-        [
-            'type' => 'change',
-            'key' => 'dependency_security_december_2026',
-        ],
-    ],
+    'unreleased' => [],
     'releases' => [
+        'v2.0.15' => [
+            'date' => '2026-12-05',
+            'url' => 'https://github.com/Darkdragon14/VolumeVault/releases/tag/v2.0.15',
+            'items' => [
+                [
+                    'type' => 'change',
+                    'key' => 'container_security_december_2026',
+                ],
+                [
+                    'type' => 'change',
+                    'key' => 'dependency_security_december_2026',
+                ],
+            ],
+        ],
         'v2.0.14' => [
             'date' => '2026-11-28',
             'url' => 'https://github.com/Darkdragon14/VolumeVault/releases/tag/v2.0.14',
