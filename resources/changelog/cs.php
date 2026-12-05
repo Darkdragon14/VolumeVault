@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'container_security_december_2026' => [
+        'title' => 'Bezpečnostní opravy systémových balíčků a oznámení v kontejnerech',
+        'description' => 'Obrazy aplikace a agentů nyní vyžadují opravené balíčky BusyBox, OpenSSL a libxml2. Aplikace obsahuje Shoutrrr 0.24.0 s opravenými závislostmi Go a přísnější kontrolou URL oznámení. Znovu sestavte a vytvořte aplikaci, workery, plánovač a agenty se zachováním dat a konfigurace; poté otestujte kanály oznámení. Samostatný obraz Shoutrrr v režimu Docker se nemění. Běžící instalace se neaktualizují automaticky.',
+    ],
     'dependency_security_december_2026' => [
         'title' => 'Bezpečnostní opravy Laravel a minimatch',
         'description' => 'Laravel byl aktualizován na 13.45.0 a minimatch na 11.0.10 kvůli vyčerpání prostředků při číselné validaci a obcházení ochrany mezipaměti porovnávání. Znovu vytvořte kontejnery aplikace a agentů z nově sestavených obrazů se zachováním dat a konfigurace. Audity závislostí nekontrolují obrazy kontejnerů ani automaticky neaktualizují běžící instalace.',

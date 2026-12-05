@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'container_security_december_2026' => [
+        'title' => 'Correctifs de sécurité système et notifications des conteneurs',
+        'description' => 'Les images de l’application et des agents exigent désormais des paquets BusyBox, OpenSSL et libxml2 corrigés. L’application embarque Shoutrrr 0.24.0 avec des dépendances Go corrigées et une validation plus stricte des URL de notification. Reconstruisez et recréez l’application, les workers, le scheduler et les agents en conservant les données et la configuration ; testez les canaux de notification après la mise à jour. L’image Shoutrrr distincte du mode Docker reste inchangée. Les installations en cours ne sont pas mises à jour automatiquement.',
+    ],
     'dependency_security_december_2026' => [
         'title' => 'Correctifs de sécurité Laravel et minimatch',
         'description' => 'Mise à jour de Laravel vers 13.45.0 et de minimatch vers 11.0.10 pour corriger un épuisement des ressources lors de la validation numérique et un contournement de la protection du cache de correspondance. Recréez les conteneurs de l’application et des agents avec les images reconstruites, en conservant les données et la configuration. Les audits de dépendances ne couvrent pas les images de conteneurs et ne mettent pas automatiquement à jour les installations en cours.',

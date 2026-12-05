@@ -9,7 +9,7 @@ RUN apk add --no-cache build-base
 COPY docker/local-archive-reader.c /src/local-archive-reader.c
 RUN cc -static -O2 -Wall -Wextra -Werror /src/local-archive-reader.c -o /volumevault-local-archive-reader
 
-FROM ghcr.io/nicholas-fedor/shoutrrr:0.21.0@sha256:977d519527cd4e09df865ee9c287424df6b9bf7f4eb6a601bb99a1f89fd0e9e5 AS shoutrrr
+FROM ghcr.io/nicholas-fedor/shoutrrr:0.24.0@sha256:c82eba82f48d51bb34d81724a072c7dcb4b03c19256c95c111ac2b3c71a0c18e AS shoutrrr
 
 FROM serversideup/php:8.5-fpm-nginx-alpine AS runtime
 
@@ -17,7 +17,11 @@ USER root
 
 RUN php -r 'if (PHP_VERSION_ID < 80513) { fwrite(STDERR, "VolumeVault requires PHP 8.5.13 or newer.\n"); exit(1); }'
 
-RUN apk add --no-cache docker-cli tzdata \
+RUN apk add --no-cache --upgrade \
+        'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+        'openssl>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' 'libssl3>=3.5.10-r0' \
+        'libxml2>=2.13.9-r5' \
+    && apk add --no-cache docker-cli tzdata \
     && install-php-extensions pdo_sqlite zip
 
 COPY --from=local-archive-reader --chmod=755 /volumevault-local-archive-reader /usr/local/bin/volumevault-local-archive-reader
@@ -54,7 +58,11 @@ FROM php:8.5-cli-alpine AS agent
 
 RUN php -r 'if (PHP_VERSION_ID < 80513) { fwrite(STDERR, "VolumeVault requires PHP 8.5.13 or newer.\n"); exit(1); }'
 
-RUN apk add --no-cache docker-cli tzdata su-exec libzip sqlite-libs \
+RUN apk add --no-cache --upgrade \
+        'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+        'openssl>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' 'libssl3>=3.5.10-r0' \
+        'libxml2>=2.13.9-r5' \
+    && apk add --no-cache docker-cli tzdata su-exec libzip sqlite-libs \
     && apk add --no-cache --virtual .agent-build-deps $PHPIZE_DEPS libzip-dev sqlite-dev \
     && docker-php-ext-install -j"$(nproc)" pcntl zip pdo_sqlite \
     && apk del .agent-build-deps

@@ -157,6 +157,10 @@ Dependency security checks use `composer audit --locked` and `npm audit`, includ
 
 The December 2026 dependency security update requires Laravel 13.44.1+ and minimatch 11.0.10+ to address numeric-validation resource exhaustion (GHSA-c25c-x5r7-2v5m) and matcher-cache protection bypass (GHSA-3924-r96c-gp9w). Deploy rebuilt application and agent images to apply the locked dependency updates, preserving volumes and configuration. Running installations are not updated automatically.
 
+The December 2026 container security update also enforces patched Alpine packages in both final images: BusyBox 1.37.0-r32+, OpenSSL 3.5.10-r0+, and libxml2 2.13.9-r5+. The application bundles Shoutrrr 0.24.0 pinned by digest, replacing its vulnerable Go dependencies. This version validates notification URLs more strictly; test existing notification channels, especially advanced URLs, after updating. This does not pin or update the separate Shoutrrr image used by Docker-mode notifications. Rebuild with `--pull` and recreate the application (including its workers and scheduler), any separately deployed workers/schedulers, and agents with the corrected images while preserving configuration, secrets and storage. No running installation is updated automatically.
+
+To verify locally built final targets, set `VOLUMEVAULT_APP_TEST_IMAGE` and `VOLUMEVAULT_AGENT_CLI_TEST_IMAGE` to their image references and run `php artisan test --compact tests/Feature/ContainerImageSecurityTest.php tests/Feature/AgentImageTest.php` with Docker available. These tests check security minimums, production lock parity and notifications delivered only to disposable loopback endpoints in network-isolated containers. Also scan both complete images: Composer/npm audits alone do not cover system packages or embedded Go binaries.
+
 The November 2026 PHP security update requires Laravel 13.42+ and phpseclib 3.0.58+ to address concurrent task output injection and denial of service when parsing encrypted keys. Deploy rebuilt application and agent images to apply these fixes, preserving volumes and configuration.
 
 All contributions are welcome.

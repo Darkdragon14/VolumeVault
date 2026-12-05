@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'container_security_december_2026' => [
+        'title' => 'Sicherheitskorrekturen für Container-Systempakete und Benachrichtigungen',
+        'description' => 'Anwendungs- und Agent-Images erfordern jetzt korrigierte BusyBox-, OpenSSL- und libxml2-Pakete. Die Anwendung enthält Shoutrrr 0.24.0 mit korrigierten Go-Abhängigkeiten und strengerer Prüfung von Benachrichtigungs-URLs. Bauen und erstellen Sie Anwendung, Worker, Scheduler und Agenten neu und behalten Sie Daten und Konfiguration bei; testen Sie danach die Benachrichtigungskanäle. Das separate Shoutrrr-Image im Docker-Modus bleibt unverändert. Laufende Installationen werden nicht automatisch aktualisiert.',
+    ],
     'dependency_security_december_2026' => [
         'title' => 'Sicherheitskorrekturen für Laravel und minimatch',
         'description' => 'Laravel auf 13.45.0 und minimatch auf 11.0.10 aktualisiert, um Ressourcenerschöpfung bei der numerischen Validierung und eine Umgehung des Matcher-Cache-Schutzes zu beheben. Erstellen Sie Anwendungs- und Agent-Container mit neu gebauten Images neu und behalten Sie Daten und Konfiguration bei. Abhängigkeitsprüfungen erfassen keine Container-Images und aktualisieren laufende Installationen nicht automatisch.',
