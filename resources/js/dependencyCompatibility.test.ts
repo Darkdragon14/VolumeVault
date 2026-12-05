@@ -8,6 +8,24 @@ import { defineComponent } from 'vue';
 import { describe, expect, it } from 'vitest';
 
 describe('patched test-tool dependencies', () => {
+    it('keeps untrusted matcher options from poisoning another caller’s cache', () => {
+        const require = createRequire(import.meta.url);
+        const formatterRequire = createRequire(require.resolve('js-beautify'));
+        const globRequire = createRequire(formatterRequire.resolve('glob'));
+        const editorConfigRequire = createRequire(formatterRequire.resolve('editorconfig'));
+
+        for (const dependencyRequire of [globRequire, editorConfigRequire]) {
+            const { minimatch } = dependencyRequire('minimatch');
+            const options = JSON.parse('{"__proto__":{"nocase":true}}');
+
+            minimatch('BACKUP.TXT', 'backup.txt', options);
+
+            expect(minimatch('BACKUP.TXT', 'backup.txt')).toBe(false);
+            expect(minimatch('backup.txt', 'backup.txt')).toBe(true);
+            expect(minimatch('BACKUP.TXT', 'backup.txt', { nocase: true })).toBe(true);
+        }
+    });
+
     it('preserves formatted Vue wrapper output', () => {
         const wrapper = mount(defineComponent({ template: '<section><div>Backup</div><div>Restore</div></section>' }));
 

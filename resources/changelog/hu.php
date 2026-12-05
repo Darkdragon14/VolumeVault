@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'container_security_december_2026' => [
+        'title' => 'Konténerek rendszer- és értesítési biztonsági javításai',
+        'description' => 'Az alkalmazás és az ügynökök képei javított BusyBox, OpenSSL és libxml2 csomagokat igényelnek. Az alkalmazás Shoutrrr 0.24.0 verziót tartalmaz javított Go-függőségekkel és szigorúbb értesítési URL-ellenőrzéssel. Építse és hozza létre újra az alkalmazást, a workereket, az ütemezőt és az ügynököket az adatok és a konfiguráció megőrzésével; utána tesztelje az értesítési csatornákat. A Docker mód külön Shoutrrr-képe változatlan. A futó telepítések nem frissülnek automatikusan.',
+    ],
+    'dependency_security_december_2026' => [
+        'title' => 'Laravel és minimatch biztonsági javítások',
+        'description' => 'A Laravel 13.45.0 és a minimatch 11.0.10 verzióra frissült a numerikus ellenőrzés erőforrás-kimerítésének és a mintaillesztési gyorsítótár védelme megkerülésének javításához. Hozza létre újra az alkalmazás és az ügynökök konténereit újraépített képekből, az adatok és a konfiguráció megőrzésével. A függőségauditok nem vizsgálják a konténerképeket, és nem frissítik automatikusan a futó telepítéseket.',
+    ],
     'database_queue_backlog' => [
         'title' => 'Nem hiúsulnak meg idő előtt az adatbázisban sorban álló futások',
         'description' => 'A helyi mentések, mentési csoportok és visszaállítások várakoznak, amíg a feladatuk a sorban van, akkor is, ha a feldolgozó foglalt. A ténylegesen elveszett feladatok továbbra is újra sorba kerülnek.',

@@ -21,9 +21,7 @@
     "overrides": {
         "js-beautify": {
             "glob": "^14.0.3",
-            "editorconfig": {
-                "minimatch": "^11.0.2"
-            }
+            "minimatch": "^11.0.10"
         }
     },
     "dependencies": {

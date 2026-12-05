@@ -17,6 +17,48 @@ class ChangelogTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_container_security_fixes_have_a_release_note_in_every_locale(): void
+    {
+        $key = 'container_security_december_2026';
+        $items = config('changelog.unreleased');
+
+        foreach (config('changelog.releases') as $release) {
+            $items = array_merge($items, $release['items']);
+        }
+
+        $this->assertSame(1, count(array_filter($items, fn (array $item): bool => $item['key'] === $key)));
+
+        foreach (User::SUPPORTED_LOCALES as $locale) {
+            $translations = require resource_path('changelog/'.$locale.'.php');
+
+            $this->assertNotEmpty($translations[$key]['title'], $locale);
+            $this->assertStringContainsString('0.24.0', $translations[$key]['description'], $locale);
+            $this->assertStringContainsString('BusyBox', $translations[$key]['description'], $locale);
+            $this->assertStringContainsString('OpenSSL', $translations[$key]['description'], $locale);
+            $this->assertStringContainsString('libxml2', $translations[$key]['description'], $locale);
+        }
+    }
+
+    public function test_december_security_fixes_have_a_release_note_in_every_locale(): void
+    {
+        $key = 'dependency_security_december_2026';
+        $items = config('changelog.unreleased');
+
+        foreach (config('changelog.releases') as $release) {
+            $items = array_merge($items, $release['items']);
+        }
+
+        $this->assertSame(1, count(array_filter($items, fn (array $item): bool => $item['key'] === $key)));
+
+        foreach (User::SUPPORTED_LOCALES as $locale) {
+            $translations = require resource_path('changelog/'.$locale.'.php');
+
+            $this->assertNotEmpty($translations[$key]['title'], $locale);
+            $this->assertStringContainsString('13.45.0', $translations[$key]['description'], $locale);
+            $this->assertStringContainsString('11.0.10', $translations[$key]['description'], $locale);
+        }
+    }
+
     public function test_november_25_security_fixes_have_a_release_note_in_every_locale(): void
     {
         $key = 'symfony_security_november_25_2026';

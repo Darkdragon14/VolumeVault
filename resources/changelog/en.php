@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'container_security_december_2026' => [
+        'title' => 'Container system packages and notification security fixes',
+        'description' => 'Application and agent images now require patched BusyBox, OpenSSL and libxml2 packages. The application bundles Shoutrrr 0.24.0 with corrected Go dependencies and stricter notification URL validation. Rebuild and recreate the application, workers, scheduler and agents, preserving data and configuration; test notification channels after updating. The separate Docker-mode Shoutrrr image is unchanged. Running installations are not updated automatically.',
+    ],
+    'dependency_security_december_2026' => [
+        'title' => 'Laravel and minimatch security fixes',
+        'description' => 'Updated Laravel to 13.45.0 and minimatch to 11.0.10 to fix numeric-validation resource exhaustion and a matcher-cache protection bypass. Recreate application and agent containers with rebuilt images, preserving data and configuration. Dependency audits do not cover container images or automatically update running installations.',
+    ],
     'database_queue_backlog' => [
         'title' => 'Runs waiting in the database queue no longer fail prematurely',
         'description' => 'Local backups, backup groups, and restores stay queued while their job is still in the database queue, even if the worker is busy. Recovery still retries jobs that are actually missing.',

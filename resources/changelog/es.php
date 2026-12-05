@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'container_security_december_2026' => [
+        'title' => 'Correcciones de seguridad del sistema y las notificaciones de contenedores',
+        'description' => 'Las imágenes de la aplicación y los agentes requieren paquetes BusyBox, OpenSSL y libxml2 corregidos. La aplicación incluye Shoutrrr 0.24.0 con dependencias Go corregidas y validación más estricta de URL de notificación. Reconstruye y recrea la aplicación, los workers, el programador y los agentes conservando datos y configuración; prueba los canales de notificación después. La imagen Shoutrrr independiente del modo Docker no cambia. Las instalaciones en ejecución no se actualizan automáticamente.',
+    ],
+    'dependency_security_december_2026' => [
+        'title' => 'Correcciones de seguridad de Laravel y minimatch',
+        'description' => 'Laravel actualizado a 13.45.0 y minimatch a 11.0.10 para corregir el agotamiento de recursos en la validación numérica y una omisión de la protección de la caché de coincidencias. Recrea los contenedores de la aplicación y los agentes con imágenes reconstruidas, conservando los datos y la configuración. Las auditorías de dependencias no cubren las imágenes de contenedores ni actualizan automáticamente las instalaciones en ejecución.',
+    ],
     'database_queue_backlog' => [
         'title' => 'Las ejecuciones en la cola de la base de datos ya no fallan antes de tiempo',
         'description' => 'Las copias de seguridad locales, los grupos y las restauraciones siguen en espera mientras su tarea permanezca en la cola, incluso si el proceso está ocupado. Las tareas que realmente se pierden siguen volviendo a ponerse en cola.',

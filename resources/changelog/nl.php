@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'container_security_december_2026' => [
+        'title' => 'Beveiligingsoplossingen voor containersysteempakketten en meldingen',
+        'description' => 'Applicatie- en agentimages vereisen nu bijgewerkte BusyBox-, OpenSSL- en libxml2-pakketten. De applicatie bevat Shoutrrr 0.24.0 met gecorrigeerde Go-afhankelijkheden en strengere validatie van meldings-URL’s. Bouw en maak de applicatie, workers, scheduler en agents opnieuw aan met behoud van gegevens en configuratie; test daarna de meldingskanalen. De aparte Shoutrrr-image in Docker-modus blijft ongewijzigd. Actieve installaties worden niet automatisch bijgewerkt.',
+    ],
+    'dependency_security_december_2026' => [
+        'title' => 'Beveiligingsoplossingen voor Laravel en minimatch',
+        'description' => 'Laravel bijgewerkt naar 13.45.0 en minimatch naar 11.0.10 om uitputting van systeembronnen bij numerieke validatie en omzeiling van de matcher-cachebeveiliging te verhelpen. Maak applicatie- en agentcontainers opnieuw aan met opnieuw gebouwde images en behoud gegevens en configuratie. Afhankelijkheidsaudits controleren geen containerimages en werken actieve installaties niet automatisch bij.',
+    ],
     'database_queue_backlog' => [
         'title' => 'Taken in de databasewachtrij mislukken niet meer voortijdig',
         'description' => 'Lokale back-ups, back-upgroepen en herstelacties blijven wachten zolang hun taak in de wachtrij staat, ook als de worker bezet is. Daadwerkelijk ontbrekende taken worden nog steeds opnieuw ingepland.',

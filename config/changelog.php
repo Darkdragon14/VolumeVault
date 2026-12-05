@@ -1,7 +1,16 @@
 <?php
 
 return [
-    'unreleased' => [],
+    'unreleased' => [
+        [
+            'type' => 'change',
+            'key' => 'container_security_december_2026',
+        ],
+        [
+            'type' => 'change',
+            'key' => 'dependency_security_december_2026',
+        ],
+    ],
     'releases' => [
         'v2.0.14' => [
             'date' => '2026-11-28',
