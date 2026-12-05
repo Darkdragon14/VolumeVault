@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_2026' => [
+        'title' => 'Beveiligingsoplossingen voor Laravel en minimatch',
+        'description' => 'Laravel bijgewerkt naar 13.45.0 en minimatch naar 11.0.10 om uitputting van systeembronnen bij numerieke validatie en omzeiling van de matcher-cachebeveiliging te verhelpen. Maak applicatie- en agentcontainers opnieuw aan met opnieuw gebouwde images en behoud gegevens en configuratie. Afhankelijkheidsaudits controleren geen containerimages en werken actieve installaties niet automatisch bij.',
+    ],
     'database_queue_backlog' => [
         'title' => 'Taken in de databasewachtrij mislukken niet meer voortijdig',
         'description' => 'Lokale back-ups, back-upgroepen en herstelacties blijven wachten zolang hun taak in de wachtrij staat, ook als de worker bezet is. Daadwerkelijk ontbrekende taken worden nog steeds opnieuw ingepland.',

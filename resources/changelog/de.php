@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_2026' => [
+        'title' => 'Sicherheitskorrekturen für Laravel und minimatch',
+        'description' => 'Laravel auf 13.45.0 und minimatch auf 11.0.10 aktualisiert, um Ressourcenerschöpfung bei der numerischen Validierung und eine Umgehung des Matcher-Cache-Schutzes zu beheben. Erstellen Sie Anwendungs- und Agent-Container mit neu gebauten Images neu und behalten Sie Daten und Konfiguration bei. Abhängigkeitsprüfungen erfassen keine Container-Images und aktualisieren laufende Installationen nicht automatisch.',
+    ],
     'database_queue_backlog' => [
         'title' => 'Keine vorzeitigen Fehler in der Datenbank-Warteschlange',
         'description' => 'Lokale Sicherungen, Sicherungsgruppen und Wiederherstellungen bleiben in der Warteschlange, solange ihre Aufgabe darin vorhanden ist, auch wenn der Worker beschäftigt ist. Tatsächlich fehlende Aufgaben werden weiterhin erneut eingereiht.',

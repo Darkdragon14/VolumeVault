@@ -155,6 +155,8 @@ Huge thanks to Offen and the maintainers of `offen/docker-volume-backup` for the
 
 Dependency security checks use `composer audit --locked` and `npm audit`, including development dependencies. The npm overrides for `js-beautify` select patched `glob` and `minimatch` versions while upstream ranges still select vulnerable releases. `resources/js/dependencyCompatibility.test.ts` checks Vue HTML formatting and the formatter CLI with glob patterns and EditorConfig; run `npm test` after changing these overrides. Remove the overrides once upstream accepts patched versions. These checks do not audit container images or update running installations.
 
+The December 2026 dependency security update requires Laravel 13.44.1+ and minimatch 11.0.10+ to address numeric-validation resource exhaustion (GHSA-c25c-x5r7-2v5m) and matcher-cache protection bypass (GHSA-3924-r96c-gp9w). Deploy rebuilt application and agent images to apply the locked dependency updates, preserving volumes and configuration. Running installations are not updated automatically.
+
 The November 2026 PHP security update requires Laravel 13.42+ and phpseclib 3.0.58+ to address concurrent task output injection and denial of service when parsing encrypted keys. Deploy rebuilt application and agent images to apply these fixes, preserving volumes and configuration.
 
 All contributions are welcome.

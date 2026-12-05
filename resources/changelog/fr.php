@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_2026' => [
+        'title' => 'Correctifs de sécurité Laravel et minimatch',
+        'description' => 'Mise à jour de Laravel vers 13.45.0 et de minimatch vers 11.0.10 pour corriger un épuisement des ressources lors de la validation numérique et un contournement de la protection du cache de correspondance. Recréez les conteneurs de l’application et des agents avec les images reconstruites, en conservant les données et la configuration. Les audits de dépendances ne couvrent pas les images de conteneurs et ne mettent pas automatiquement à jour les installations en cours.',
+    ],
     'database_queue_backlog' => [
         'title' => 'Fin des échecs prématurés dans la file de la base de données',
         'description' => 'Les sauvegardes locales, leurs groupes et les restaurations restent en attente tant que leur tâche est présente dans la file, même si le worker est occupé. Les tâches réellement perdues sont toujours relancées.',

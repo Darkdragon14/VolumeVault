@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_2026' => [
+        'title' => 'Bezpečnostní opravy Laravel a minimatch',
+        'description' => 'Laravel byl aktualizován na 13.45.0 a minimatch na 11.0.10 kvůli vyčerpání prostředků při číselné validaci a obcházení ochrany mezipaměti porovnávání. Znovu vytvořte kontejnery aplikace a agentů z nově sestavených obrazů se zachováním dat a konfigurace. Audity závislostí nekontrolují obrazy kontejnerů ani automaticky neaktualizují běžící instalace.',
+    ],
     'database_queue_backlog' => [
         'title' => 'Úlohy v databázové frontě už neselhávají předčasně',
         'description' => 'Místní zálohy, skupiny záloh a obnovy zůstávají ve frontě, dokud je v ní jejich úloha, i když je pracovní proces vytížený. Skutečně chybějící úlohy se nadále zařazují znovu.',

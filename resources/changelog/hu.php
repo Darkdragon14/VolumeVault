@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_2026' => [
+        'title' => 'Laravel és minimatch biztonsági javítások',
+        'description' => 'A Laravel 13.45.0 és a minimatch 11.0.10 verzióra frissült a numerikus ellenőrzés erőforrás-kimerítésének és a mintaillesztési gyorsítótár védelme megkerülésének javításához. Hozza létre újra az alkalmazás és az ügynökök konténereit újraépített képekből, az adatok és a konfiguráció megőrzésével. A függőségauditok nem vizsgálják a konténerképeket, és nem frissítik automatikusan a futó telepítéseket.',
+    ],
     'database_queue_backlog' => [
         'title' => 'Nem hiúsulnak meg idő előtt az adatbázisban sorban álló futások',
         'description' => 'A helyi mentések, mentési csoportok és visszaállítások várakoznak, amíg a feladatuk a sorban van, akkor is, ha a feldolgozó foglalt. A ténylegesen elveszett feladatok továbbra is újra sorba kerülnek.',
