@@ -23,7 +23,7 @@ class User extends Authenticatable
 
     public const DEFAULT_LOCALE = 'en';
 
-    public const SUPPORTED_LOCALES = ['en', 'fr', 'es', 'it', 'de', 'cs', 'nl', 'hu', 'ru'];
+    public const SUPPORTED_LOCALES = ['en', 'fr', 'es', 'it', 'de', 'cs', 'nl', 'hu', 'ru', 'ar'];
 
     public const SUPPORTED_DATE_LOCALES = ['en-US', 'en-AU', 'en-GB', 'en-CA', 'fr-FR', 'de-DE', 'es-ES', 'it-IT', 'nl-NL', 'cs-CZ', 'hu-HU', 'ru-RU'];
 

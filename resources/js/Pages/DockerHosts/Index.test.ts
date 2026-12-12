@@ -544,7 +544,7 @@ describe('Docker host translations', () => {
     it('provides all host labels and interpolation variables in every locale', () => {
         const catalogs = import.meta.glob('../../i18n/locales/*.json', { eager: true, import: 'default' }) as Record<string, Record<string, string>>;
         const entries = Object.entries(en).filter(([key]) => key.startsWith('dockerHosts.'));
-        expect(Object.keys(catalogs)).toHaveLength(9);
+        expect(Object.keys(catalogs)).toHaveLength(10);
         for (const catalog of Object.values(catalogs)) {
             for (const [key, value] of entries) {
                 expect(catalog[key], key).toBeTruthy();
