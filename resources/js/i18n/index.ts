@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
+import ar from './locales/ar.json';
 import cs from './locales/cs.json';
 import de from './locales/de.json';
 import en from './locales/en.json';
@@ -11,7 +12,7 @@ import it from './locales/it.json';
 import nl from './locales/nl.json';
 import ru from './locales/ru.json';
 
-type Locale = 'en' | 'fr' | 'es' | 'it' | 'de' | 'cs' | 'nl' | 'hu' | 'ru';
+type Locale = 'en' | 'fr' | 'es' | 'it' | 'de' | 'cs' | 'nl' | 'hu' | 'ru' | 'ar';
 type Replacements = Record<string, string | number | null | undefined>;
 type Catalog = Record<string, string>;
 
@@ -27,9 +28,10 @@ export const languageNames: Record<Locale, string> = {
     nl: 'Nederlands',
     hu: 'Magyar',
     ru: 'Russian',
+    ar: 'Arabic',
 };
 
-const translations: Record<Locale, Catalog> = { en, fr, es, it, de, cs, nl, hu, ru };
+const translations: Record<Locale, Catalog> = { en, fr, es, it, de, cs, nl, hu, ru, ar };
 
 function interpolate(text: string, replacements: Replacements = {}): string {
     return text.replace(/\{(\w+)\}/g, (_, key: string) => String(replacements[key] ?? `{${key}}`));

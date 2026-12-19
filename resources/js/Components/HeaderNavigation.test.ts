@@ -147,9 +147,9 @@ describe('header environment and navigation', () => {
         expect(submit).toHaveBeenCalledOnce();
     });
 
-    it('translates every header label and discard warning in all nine locales', () => {
+    it('translates every header label and discard warning in all ten locales', () => {
         const locales = import.meta.glob('../i18n/locales/*.json', { eager: true, import: 'default' }) as Record<string, Record<string, string>>;
-        expect(Object.keys(locales)).toHaveLength(9);
+        expect(Object.keys(locales)).toHaveLength(10);
         for (const messages of Object.values(locales)) {
             for (const key of ['environment.label', 'environment.local', 'environment.backups', 'environment.alerts', 'environment.confirmDiscard']) expect(messages[key]).toBeTruthy();
             expect(messages).not.toHaveProperty('environment.recovery');

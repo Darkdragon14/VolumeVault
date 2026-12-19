@@ -415,10 +415,10 @@ describe('Host-scoped backup and restore workflows', () => {
         expect(wrapper.find('[data-target-host]').exists()).toBe(true);
     });
 
-    it('translates every host workflow label in all nine UI locales', () => {
+    it('translates every host workflow label in all ten UI locales', () => {
         const locales = import.meta.glob('../i18n/locales/*.json', { eager: true, import: 'default' }) as Record<string, Record<string, string>>;
         const keys = Object.keys(locales['../i18n/locales/en.json']).filter((key) => key.startsWith('hostWorkflow.') || key.startsWith('remoteAudit.'));
-        expect(Object.keys(locales)).toHaveLength(9);
+        expect(Object.keys(locales)).toHaveLength(10);
         for (const [locale, messages] of Object.entries(locales)) {
             for (const key of keys) expect(messages[key], `${locale}: ${key}`).toBeTruthy();
             for (const key of keys.filter(key => key.startsWith('remoteAudit.'))) {

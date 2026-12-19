@@ -224,10 +224,10 @@ describe('destination operations with a fake HTTP transport', () => {
         expect(state.error.value).toBe('destinationOperations.stale');
     });
 
-    it('includes translated operation labels in all nine locales', () => {
+    it('includes translated operation labels in all ten locales', () => {
         const locales = import.meta.glob('../i18n/locales/*.json', { eager: true, import: 'default' }) as Record<string, Record<string, string>>;
         const keys = Object.keys(locales['../i18n/locales/en.json']).filter((key) => key.startsWith('destinationOperations.'));
-        expect(Object.keys(locales)).toHaveLength(9);
+        expect(Object.keys(locales)).toHaveLength(10);
         for (const locale of Object.values(locales)) {
             for (const key of keys) expect(locale[key], key).toBeTruthy();
         }

@@ -33,9 +33,9 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-it('translates host scope labels and reasons in all nine locales', () => {
+it('translates host scope labels and reasons in all ten locales', () => {
     const locales = import.meta.glob('../i18n/locales/*.json', { eager: true, import: 'default' }) as Record<string, Record<string, string>>;
-    expect(Object.keys(locales)).toHaveLength(9);
+    expect(Object.keys(locales)).toHaveLength(10);
     const keys = Object.keys(locales['../i18n/locales/en.json']).filter(key => key.startsWith('hostScope.'));
     for (const locale of Object.values(locales)) {
         for (const key of keys) expect(locale[key]?.length).toBeGreaterThan(0);
