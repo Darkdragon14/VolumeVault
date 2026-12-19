@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'php_security_december_2026' => [
+        'title' => 'PHP és Composer biztonsági frissítések',
+        'description' => 'Hozza létre újra a szervert és a CLI-ügynököt a megfelelő, PHP 8.5.14-et vagy újabb verziót (kivéve a 8.6.0-t) és javított függőségeket tartalmazó képekből. Őrizze meg az adatokat és a beállításokat.',
+    ],
     'container_security_december_2026' => [
         'title' => 'Konténerek rendszer- és értesítési biztonsági javításai',
         'description' => 'Az alkalmazás és az ügynökök képei javított BusyBox, OpenSSL és libxml2 csomagokat igényelnek. Az alkalmazás Shoutrrr 0.24.0 verziót tartalmaz javított Go-függőségekkel és szigorúbb értesítési URL-ellenőrzéssel. Építse és hozza létre újra az alkalmazást, a workereket, az ütemezőt és az ügynököket az adatok és a konfiguráció megőrzésével; utána tesztelje az értesítési csatornákat. A Docker mód külön Shoutrrr-képe változatlan. A futó telepítések nem frissülnek automatikusan.',

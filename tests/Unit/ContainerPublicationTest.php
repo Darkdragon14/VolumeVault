@@ -25,7 +25,7 @@ class ContainerPublicationTest extends TestCase
 
             $this->assertSame($exitCode, $process->getExitCode(), $stage.': '.$process->getErrorOutput());
             $this->assertSame('', $process->getOutput());
-            $this->assertSame($exitCode === 0 ? '' : "VolumeVault requires PHP 8.5.13 or newer.\n", $process->getErrorOutput());
+            $this->assertSame($exitCode === 0 ? '' : "VolumeVault requires PHP 8.5.14 or newer (excluding 8.6.0).\n", $process->getErrorOutput());
         }
     }
 
@@ -35,11 +35,12 @@ class ContainerPublicationTest extends TestCase
     public static function phpVersions(): array
     {
         return [
-            'previous patch rejected' => [80512, 1],
+            'previous patch rejected' => [80513, 1],
             'older minor rejected' => [80499, 1],
-            'security release accepted' => [80513, 0],
-            'newer patch accepted' => [80514, 0],
-            'newer minor accepted' => [80600, 0],
+            'security release accepted' => [80514, 0],
+            'newer patch accepted' => [80515, 0],
+            'unpatched newer minor rejected' => [80600, 1],
+            'patched newer minor accepted' => [80601, 0],
         ];
     }
 

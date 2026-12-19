@@ -12,6 +12,13 @@ class ContainerImageSecurityTest extends TestCase
     public function test_final_image_has_patched_system_packages_and_the_production_lock(string $variable): void
     {
         $image = $this->image($variable);
+        if ($variable === 'VOLUMEVAULT_APP_TEST_IMAGE') {
+            $version = $this->docker($image, ['php-fpm', '-v']);
+            $this->assertSame(1, preg_match('/^PHP (\d+\.\d+\.\d+) \(fpm-fcgi\)/', $version, $matches), $version);
+            $this->assertTrue(version_compare($matches[1], '8.5.14', '>='), $version);
+            $this->assertNotSame('8.6.0', $matches[1]);
+        }
+
         $this->docker($image, ['sh', '-ec', <<<'SH'
 apk info --exists \
     'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
@@ -23,7 +30,7 @@ test ! -e /app/bootstrap/cache/routes-v7.php
 SH]);
 
         $output = $this->docker($image, ['php', '-r', <<<'PHP'
-if (PHP_VERSION_ID < 80513) { exit(1); }
+if (PHP_VERSION_ID < 80514 || PHP_VERSION_ID === 80600) { exit(1); }
 $installed = json_decode(file_get_contents('/app/vendor/composer/installed.json'), true);
 echo json_encode(['dev' => $installed['dev'], 'packages' => array_column($installed['packages'], 'version', 'name')]);
 PHP]);

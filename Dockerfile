@@ -15,7 +15,7 @@ FROM serversideup/php:8.5-fpm-nginx-alpine AS runtime
 
 USER root
 
-RUN php -r 'if (PHP_VERSION_ID < 80513) { fwrite(STDERR, "VolumeVault requires PHP 8.5.13 or newer.\n"); exit(1); }'
+RUN php -r 'if (PHP_VERSION_ID < 80514 || PHP_VERSION_ID === 80600) { fwrite(STDERR, "VolumeVault requires PHP 8.5.14 or newer (excluding 8.6.0).\n"); exit(1); }'
 
 RUN apk add --no-cache --upgrade \
         'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
@@ -56,7 +56,7 @@ RUN mkdir -p storage/database storage/framework/cache storage/framework/sessions
 
 FROM php:8.5-cli-alpine AS agent
 
-RUN php -r 'if (PHP_VERSION_ID < 80513) { fwrite(STDERR, "VolumeVault requires PHP 8.5.13 or newer.\n"); exit(1); }'
+RUN php -r 'if (PHP_VERSION_ID < 80514 || PHP_VERSION_ID === 80600) { fwrite(STDERR, "VolumeVault requires PHP 8.5.14 or newer (excluding 8.6.0).\n"); exit(1); }'
 
 RUN apk add --no-cache --upgrade \
         'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \

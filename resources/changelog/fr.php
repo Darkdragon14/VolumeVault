@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'php_security_december_2026' => [
+        'title' => 'Correctifs de sécurité PHP et Composer',
+        'description' => 'Recréez le serveur et l’agent CLI avec leurs images respectives intégrant PHP 8.5.14 ou supérieur (sauf 8.6.0) et les dépendances corrigées. Conservez les données et la configuration.',
+    ],
     'container_security_december_2026' => [
         'title' => 'Correctifs de sécurité système et notifications des conteneurs',
         'description' => 'Les images de l’application et des agents exigent désormais des paquets BusyBox, OpenSSL et libxml2 corrigés. L’application embarque Shoutrrr 0.24.0 avec des dépendances Go corrigées et une validation plus stricte des URL de notification. Reconstruisez et recréez l’application, les workers, le scheduler et les agents en conservant les données et la configuration ; testez les canaux de notification après la mise à jour. L’image Shoutrrr distincte du mode Docker reste inchangée. Les installations en cours ne sont pas mises à jour automatiquement.',
