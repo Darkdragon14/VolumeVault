@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'php_security_december_2026' => [
+        'title' => 'Bezpečnostní aktualizace PHP a Composeru',
+        'description' => 'Znovu vytvořte server a agenta CLI z příslušných obrazů s PHP 8.5.14 nebo novějším (kromě 8.6.0) a opravenými závislostmi. Zachovejte data i konfiguraci.',
+    ],
     'container_security_december_2026' => [
         'title' => 'Bezpečnostní opravy systémových balíčků a oznámení v kontejnerech',
         'description' => 'Obrazy aplikace a agentů nyní vyžadují opravené balíčky BusyBox, OpenSSL a libxml2. Aplikace obsahuje Shoutrrr 0.24.0 s opravenými závislostmi Go a přísnější kontrolou URL oznámení. Znovu sestavte a vytvořte aplikaci, workery, plánovač a agenty se zachováním dat a konfigurace; poté otestujte kanály oznámení. Samostatný obraz Shoutrrr v režimu Docker se nemění. Běžící instalace se neaktualizují automaticky.',
