@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_26_2026' => [
+        'title' => 'Correctifs de sécurité des dépendances PHP et JavaScript',
+        'description' => 'Mise à jour de phpseclib, League CommonMark, Axios et de la dépendance de test parse5 via jsdom. Recréez les conteneurs de l’application, des agents et, s’ils sont déployés séparément, des workers de file d’attente et des planificateurs, avec les images mises à jour. Conservez vos données et votre configuration.',
+    ],
     'php_security_december_2026' => [
         'title' => 'Correctifs de sécurité PHP et Composer',
         'description' => 'Recréez le serveur et l’agent CLI avec leurs images respectives intégrant PHP 8.5.14 ou supérieur (sauf 8.6.0) et les dépendances corrigées. Conservez les données et la configuration.',

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_26_2026' => [
+        'title' => 'Sicherheitskorrekturen für PHP- und JavaScript-Abhängigkeiten',
+        'description' => 'phpseclib, League CommonMark, Axios und die Testabhängigkeit parse5 wurden aktualisiert, letztere über jsdom. Erstellen Sie die Container der Anwendung, der Agenten sowie separat bereitgestellter Queue-Worker und Scheduler mit aktualisierten Images neu. Behalten Sie Daten und Konfiguration bei.',
+    ],
     'php_security_december_2026' => [
         'title' => 'Sicherheitsupdates für PHP und Composer',
         'description' => 'Erstellen Sie Server und CLI-Agent mit den jeweiligen Images mit PHP 8.5.14 oder neuer (außer 8.6.0) und aktualisierten Abhängigkeiten neu. Behalten Sie Daten und Konfiguration bei.',

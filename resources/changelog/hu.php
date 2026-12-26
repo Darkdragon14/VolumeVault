@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_26_2026' => [
+        'title' => 'A PHP- és JavaScript-függőségek biztonsági javításai',
+        'description' => 'Frissült a phpseclib, a League CommonMark, az Axios és a jsdomon keresztül használt parse5 tesztfüggőség. Hozza létre újra az alkalmazás, az ügynökök és a külön telepített sorfeldolgozók és ütemezők konténereit a frissített lemezképekből. Őrizze meg az adatokat és a konfigurációt.',
+    ],
     'php_security_december_2026' => [
         'title' => 'PHP és Composer biztonsági frissítések',
         'description' => 'Hozza létre újra a szervert és a CLI-ügynököt a megfelelő, PHP 8.5.14-et vagy újabb verziót (kivéve a 8.6.0-t) és javított függőségeket tartalmazó képekből. Őrizze meg az adatokat és a beállításokat.',

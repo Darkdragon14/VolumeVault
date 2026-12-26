@@ -13,7 +13,7 @@
         "laravel/framework": "^13.46.0",
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^3.0",
-        "phpseclib/phpseclib": "^3.0.58",
+        "phpseclib/phpseclib": "^3.0.60",
         "pragmarx/google2fa": "^9.0"
     },
     "require-dev": {

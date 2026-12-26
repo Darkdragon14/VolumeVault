@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_26_2026' => [
+        'title' => 'PHP and JavaScript dependency security fixes',
+        'description' => 'Updated phpseclib, League CommonMark, Axios and the parse5 test dependency via jsdom. Recreate the application, agents, and any separately deployed queue workers and schedulers with updated images, keeping your data and configuration.',
+    ],
     'php_security_december_2026' => [
         'title' => 'PHP and Composer security updates',
         'description' => 'Recreate the server and CLI agent with their respective images containing PHP 8.5.14 or later (excluding 8.6.0) and patched dependencies. Keep data and configuration.',

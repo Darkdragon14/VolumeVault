@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_26_2026' => [
+        'title' => 'Opravy zabezpečení závislostí PHP a JavaScriptu',
+        'description' => 'Byly aktualizovány phpseclib, League CommonMark, Axios a testovací závislost parse5 prostřednictvím jsdom. Z aktualizovaných obrazů vytvořte znovu kontejnery aplikace, agentů i samostatně nasazených procesů pro zpracování front a plánování úloh. Zachovejte data i konfiguraci.',
+    ],
     'php_security_december_2026' => [
         'title' => 'Bezpečnostní aktualizace PHP a Composeru',
         'description' => 'Znovu vytvořte server a agenta CLI z příslušných obrazů s PHP 8.5.14 nebo novějším (kromě 8.6.0) a opravenými závislostmi. Zachovejte data i konfiguraci.',

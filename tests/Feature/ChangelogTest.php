@@ -17,6 +17,28 @@ class ChangelogTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_december_26_dependency_fixes_have_a_release_note_in_every_locale(): void
+    {
+        $key = 'dependency_security_december_26_2026';
+        $items = config('changelog.unreleased');
+
+        foreach (config('changelog.releases') as $release) {
+            $items = array_merge($items, $release['items']);
+        }
+
+        $this->assertSame(1, count(array_filter($items, fn (array $item): bool => $item['key'] === $key)));
+
+        foreach (User::SUPPORTED_LOCALES as $locale) {
+            $translations = require resource_path('changelog/'.$locale.'.php');
+
+            $this->assertNotEmpty($translations[$key]['title'], $locale);
+
+            foreach (['phpseclib', 'League CommonMark', 'Axios', 'parse5'] as $dependency) {
+                $this->assertStringContainsString($dependency, $translations[$key]['description'], $locale);
+            }
+        }
+    }
+
     public function test_container_security_fixes_have_a_release_note_in_every_locale(): void
     {
         $key = 'container_security_december_2026';

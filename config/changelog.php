@@ -4,6 +4,10 @@ return [
     'unreleased' => [
         [
             'type' => 'change',
+            'key' => 'dependency_security_december_26_2026',
+        ],
+        [
+            'type' => 'change',
             'key' => 'php_security_december_2026',
         ],
     ],

@@ -63,8 +63,9 @@ async function setup(overrides = {}, url = '/backup-jobs/7/restore') {
     });
     await flushPromises();
     const button = (label: string) => wrapper.findAll('button').find((button) => button.text() === label)!;
+    const archiveInput = (key: string) => wrapper.findAll('input').find((input) => input.attributes('value') === key);
     const form = () => (wrapper.findComponent(RestoreCreate).vm as any).form;
-    return { wrapper, button, form, request, page };
+    return { wrapper, button, archiveInput, form, request, page };
 }
 
 it('submits the selected exact key with its page receipt, then invalidates and reloads on target changes', async () => {
@@ -73,14 +74,14 @@ it('submits the selected exact key with its page receipt, then invalidates and r
         .mockResolvedValueOnce(json(operation('receipt-second', 1, 'id:abc / exact')))
         .mockResolvedValueOnce(json(operation('receipt-agent', 2, 'id:Remote')));
     vi.stubGlobal('fetch', fetch);
-    const { wrapper, button, form, request } = await setup();
+    const { wrapper, button, archiveInput, form, request } = await setup();
     await wrapper.get('input[type="checkbox"]').setValue(true);
-    await wrapper.get('input[value="id:ABC / exact"]').setValue();
+    await archiveInput('id:ABC / exact')!.setValue();
     expect(form().destination_operation_id).toBe('receipt-first');
     await button('destinationOperations.more').trigger('click');
     await flushPromises();
     expect(form().destination_operation_id).toBe('receipt-first');
-    await wrapper.get('input[value="id:abc / exact"]').setValue();
+    await archiveInput('id:abc / exact')!.setValue();
     expect(form().destination_operation_id).toBe('receipt-second');
     await button('Continue').trigger('click');
     await wrapper.get('input[value="safe_inplace"]').setValue();
@@ -89,7 +90,7 @@ it('submits the selected exact key with its page receipt, then invalidates and r
     await wrapper.get('[data-target-host]').setValue('2');
     await flushPromises();
     expect(form()).toMatchObject({ destination_operation_id: null, selected_backup_key: '', mode: 'new_volume', confirmation_text: '', backup_before_overwrite: false });
-    expect(wrapper.find('input[value="id:abc / exact"]').exists()).toBe(false);
+    expect(archiveInput('id:abc / exact')).toBeUndefined();
     expect(JSON.parse(fetch.mock.calls[2][1]!.body as string)).toMatchObject({ action: 'list', docker_host_id: 2 });
     await wrapper.get('input[value="id:Remote"]').setValue();
     await button('Continue').trigger('click');
@@ -193,7 +194,7 @@ it('defaults to exact job-associated keys across pages and requires opt-in for o
         .mockResolvedValueOnce(json(operation('page-one', 1, 'id:A', 'next')))
         .mockResolvedValueOnce(json(secondPage));
     vi.stubGlobal('fetch', fetch);
-    const { wrapper, button, form } = await setup({
+    const { wrapper, button, archiveInput, form } = await setup({
         backups: [
             { key: 'id:A', display_name: 'same-name.tar.gz', belongs_to_job: true },
             { key: 'id:B', display_name: 'same-name.tar.gz', belongs_to_job: false },
@@ -202,13 +203,13 @@ it('defaults to exact job-associated keys across pages and requires opt-in for o
     });
     await button('destinationOperations.more').trigger('click');
     await flushPromises();
-    expect(wrapper.find('input[value="id:A"]').exists()).toBe(true);
-    expect(wrapper.find('input[value="id:a"]').exists()).toBe(false);
-    expect(wrapper.find('input[value="id:B"]').exists()).toBe(false);
+    expect(archiveInput('id:A')).toBeDefined();
+    expect(archiveInput('id:a')).toBeUndefined();
+    expect(archiveInput('id:B')).toBeUndefined();
     expect(wrapper.text()).toContain('Show all backups in this destination');
     await wrapper.get('input[type="checkbox"]').setValue(true);
-    expect(wrapper.find('input[value="id:B"]').exists()).toBe(true);
-    await wrapper.get('input[value="id:a"]').setValue();
+    expect(archiveInput('id:B')).toBeDefined();
+    await archiveInput('id:a')!.setValue();
     expect(form()).toMatchObject({ selected_backup_key: 'id:a', destination_operation_id: 'page-two' });
     await wrapper.get('input[type="checkbox"]').setValue(false);
     expect(form().selected_backup_key).toBe('');
