@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'dependency_security_december_26_2026' => [
+        'title' => 'Исправления безопасности зависимостей PHP и JavaScript',
+        'description' => 'Обновлены phpseclib, League CommonMark, Egulias EmailValidator, Carbon, Nette Utils, Axios и тестовые зависимости parse5, glob, minimatch и ws. Пересоздайте контейнеры приложения, агентов, а также отдельно развёрнутых обработчиков очередей и планировщиков из обновлённых образов. Сохраните данные и конфигурацию.',
+    ],
     'php_security_december_2026' => [
         'title' => 'Обновления безопасности PHP и Composer',
         'description' => 'Пересоздайте сервер и агент CLI из соответствующих образов с PHP 8.5.14 или новее (кроме 8.6.0) и исправленными зависимостями. Сохраните данные и настройки.',

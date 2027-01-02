@@ -58,8 +58,9 @@ it('retains inventory and refresh without duplicating the header selector', asyn
 
 it('keeps homonymous volume shortcuts host-qualified and sync explicitly local', async () => {
     const wrapper = render(Volumes, { hosts, filters, volumes: [volume(1), volume(2)] });
-    expect(wrapper.findAll('a[href="/backup-jobs/create?volume=data&docker_host_id=2"]')).toHaveLength(2);
-    expect(wrapper.findAll('a[href="/backup-jobs?search=data&docker_host_id=1"]')).toHaveLength(2);
+    const linksTo = (href: string) => wrapper.findAll('a').filter(link => link.attributes('href') === href);
+    expect(linksTo('/backup-jobs/create?volume=data&docker_host_id=2')).toHaveLength(2);
+    expect(linksTo('/backup-jobs?search=data&docker_host_id=1')).toHaveLength(2);
     await wrapper.findAll('button').find(button => button.text() === 'hostScope.syncLocal')!.trigger('click');
     expect(inertia.post.mock.lastCall?.slice(0, 2)).toEqual(['/volumes/sync', { async: true, docker_host_id: 1 }]);
     await wrapper.setProps({ filters: { docker_host_id: 2 }, volumes: [{ ...volume(2), canBackup: false }] });
