@@ -3,7 +3,7 @@
 return [
     'dependency_security_december_26_2026' => [
         'title' => 'Correzioni di sicurezza delle dipendenze PHP e JavaScript',
-        'description' => 'Sono stati aggiornati phpseclib, League CommonMark, Axios e, tramite jsdom, la dipendenza di test parse5. Ricrea con le immagini aggiornate i container dell’applicazione, degli agenti e degli eventuali worker di coda e scheduler distribuiti separatamente. Conserva i dati e la configurazione.',
+        'description' => 'Sono stati aggiornati phpseclib, League CommonMark, Egulias EmailValidator, Carbon, Nette Utils, Axios e le dipendenze di test parse5, glob, minimatch e ws. Ricrea con le immagini aggiornate i container dell’applicazione, degli agenti e degli eventuali worker di coda e scheduler distribuiti separatamente. Conserva i dati e la configurazione.',
     ],
     'php_security_december_2026' => [
         'title' => 'Aggiornamenti di sicurezza per PHP e Composer',

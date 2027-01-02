@@ -33,7 +33,7 @@ class ChangelogTest extends TestCase
 
             $this->assertNotEmpty($translations[$key]['title'], $locale);
 
-            foreach (['phpseclib', 'League CommonMark', 'Axios', 'parse5'] as $dependency) {
+            foreach (['phpseclib', 'League CommonMark', 'Egulias EmailValidator', 'Carbon', 'Nette Utils', 'Axios', 'parse5', 'glob', 'minimatch', 'ws'] as $dependency) {
                 $this->assertStringContainsString($dependency, $translations[$key]['description'], $locale);
             }
         }
